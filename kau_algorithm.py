@@ -395,7 +395,7 @@ def exact_fas(adj, vertex=False, time_limit=10.0) -> FeedbackResult:
                 break
             rounds_total += 1
             res = milp(c=np.ones(nvar), integrality=np.ones(nvar), bounds=(0, 1),
-                       constraints=[LinearConstraint(np.array(rows), lb=1, ub=np.inf)], options={"time_limit": max(0.05, remaining)})
+                       constraints=[LinearConstraint(np.array(rows), lb=1, ub=np.inf)], options={"mip_rel_gap": 0.0, "time_limit": max(0.05, remaining)})
             if res.x is None or res.status not in (0, 1):
                 timed_out = True
                 break
