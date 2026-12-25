@@ -9,7 +9,7 @@ Nachbarn: `scc-demo` zerlegt Graphen in starke Zusammenhangskomponenten; die Kem
 
 ## Warum dieses Problem
 
-Wer einen widersprüchlichen Plan reparieren soll, möchte so wenig wie möglich ändern. Die Zahl der Widersprüche scheint ein Maß dafür, ist aber ein schlechtes: Das Optimum liegt meist weit darunter. Und es gibt zwei Faustregeln, die verlockend sind (die Heuristik von Eades, Lin und Smyth; die Beziehung mit den meisten Kreisen streichen), deren Güte man erst am exakten Wert sieht.
+Wer einen widersprüchlichen Plan reparieren soll, möchte so wenig wie möglich ändern. Die Zahl der Widersprüche scheint ein Maß dafür, ist aber ein schlechtes: Bei 40 Aufgaben und Ausgangsgrad 3 liegt das Optimum ab 4 Widersprüchen in allen 30 Plänen je Stufe darunter. Und es gibt zwei Faustregeln, die verlockend sind (die Heuristik von Eades, Lin und Smyth; die Beziehung mit den meisten Kreisen streichen); wie nah sie am Optimum eines Plans liegen, sieht man erst am exakten Wert.
 
 ## Befunde und Korrekturen gegenüber dem Plan
 
@@ -25,10 +25,10 @@ Aufgaben 0 bis n−1 mit zufälligen Nummern; eine **verdeckte Wunschreihenfolge
 ## Methodik
 
 - **Zerlegung** in starke Komponenten (Kosaraju, iterativ): Kreise liegen nur darin, jede Komponente wird für sich gelöst.
-- **Eades–Lin–Smyth** (1993): Reihenfolge aus Senken (nach hinten), Quellen (nach vorn) und der Aufgabe mit dem größten Unterschied aus Aus- und Eingrad; gestrichen werden die rückwärts laufenden Beziehungen. Keine Gütegarantie.
-- **Greedy-Abdeckung:** auf allen Kreisen (Johnson, Stück 2) wiederholt die Beziehung streichen, die die meisten noch offenen Kreise enthält; nur berechenbar, wenn die Kreise innerhalb eines Budgets aufzählbar sind.
-- **Exakt:** je Komponente ein ILP (`scipy.optimize.milp`, HiGHS) mit nachgeladenen Kreisbedingungen: Start mit dem kürzesten Kreis durch jede Beziehung, lösen, in der Lösung verbliebene Kreise als Bedingung ergänzen, wiederholen (Baharev u. a. 2021; die Gegenposition Grötschel u. a. 2022 steht im Expander der App). Zeitgrenze und Status werden immer ausgewiesen.
-- **Knotenversion:** Reduktionsregeln (Eigenschleife → in die Lösung; Eingrad oder Ausgrad 0 → weg; Eingrad oder Ausgrad 1 → in Vorgänger bzw. Nachfolger hineinziehen), dann das ILP auf dem Rest.
+- **Eades–Lin–Smyth** (1993): Reihenfolge aus Senken (nach hinten), Quellen (nach vorn) und der Aufgabe mit dem größten Unterschied aus Aus- und Eingrad; gestrichen werden die rückwärts laufenden Beziehungen (Beschreibung nach Geladaris u. a. 2022, arXiv 2208.09234, dort „GreedyFAS“). Wie weit sie über dem Optimum liegt, ist hier gemessen, nicht bewiesen.
+- **Greedy-Abdeckung:** auf allen Kreisen (Johnson, Stück 2) wiederholt die Beziehung streichen, die die meisten noch offenen Kreise enthält; nur berechenbar, wenn die Kreise innerhalb eines Budgets aufzählbar sind. Das ist der Greedy-Algorithmus für Mengenüberdeckung auf der vollständigen Kreisliste mit Güteschranke O(1 + log d), d = größte Zahl von Kreisen durch eine Beziehung (Baharev u. a. 2021, Abschnitt 2).
+- **Exakt:** je Komponente ein ILP (`scipy.optimize.milp`, HiGHS) mit nachgeladenen Kreisbedingungen: Start mit dem kürzesten Kreis durch jede Beziehung, lösen, in der Lösung verbliebene Kreise als Bedingung ergänzen, wiederholen. Das ist **vereinfacht** nach Baharev u. a. 2021: Der Start entspricht dem dortigen; anders als dort kommt je Runde nur ein kürzester Kreis je verbliebener Komponente dazu, es gibt keine Heuristik als obere Schranke in jeder Runde und keine Lazy Constraints des Lösers (das ILP wird neu gelöst). Die Gegenposition von Grötschel u. a. 2022 steht im Expander der App. Zeitgrenze und Status werden immer ausgewiesen.
+- **Knotenversion:** Reduktionsregeln (Eigenschleife → in die Lösung; Eingrad oder Ausgrad 0 → weg; Eingrad oder Ausgrad 1 → in Vorgänger bzw. Nachfolger hineinziehen), dann das ILP auf dem Rest (diese drei Regeln nennt auch A. Meiburg, arXiv 2208.01119).
 - **Unabhängige Prüfer:** `is_feedback_edge_set`, `is_feedback_vertex_set`, Kreisfreiheit; die App prüft jede Lösung vor der Anzeige (zulässig, nicht besser als das bewiesene Optimum, nichts davon weglassbar, Knoten- höchstens Kantenversion).
 
 ## Befunde (gemessen, keine Behauptungen)
@@ -39,7 +39,7 @@ Alle Zahlen stehen in `tests/test_claims.py`; Mediane über feste Pläne, nie ei
 |---|---|
 | Wie klein ist das Optimum? (40 Aufgaben, Grad 3, 30 Pläne je Zeile) | Bei 2 / 4 / 8 / 12 / 16 / 24 Widersprüchen genügen im Median **1 / 2 / 3 / 5 / 6 / 8** Beziehungen; ab 4 Widersprüchen ist das Optimum in **30 von 30** Plänen kleiner als die Zahl der Widersprüche (bei 2 in 24 von 30). |
 | Wie gut ist die Heuristik von Eades, Lin und Smyth? | Median **1 / 2 / 5 / 7 / 9 / 12,5** Beziehungen; sie trifft das Optimum in **25 / 16 / 6 / 2 / 0 / 0 von 30** Plänen, im ungünstigsten Plan streicht sie bis zu **10** Beziehungen zu viel. Bei 200 Aufgaben und 30 Widersprüchen: 13,5 gegen 7. |
-| Wie gut ist die Greedy-Abdeckung? | Sie trifft das Optimum in **30 / 30 / 26 / 22 / 18 / 6** Plänen, ist aber nur berechenbar, wenn die Kreise aufzählbar sind: bei 24 Widersprüchen in **13 von 30** Plänen (17 nicht berechenbar). |
+| Wie gut ist die Greedy-Abdeckung? | Sie ist nur berechenbar, wenn die Kreise aufzählbar sind: bei 2 / 4 / 8 / 12 / 16 / 24 Widersprüchen in **30 / 30 / 30 / 29 / 26 / 13 von 30** Plänen. Von diesen berechenbaren Plänen trifft sie das Optimum in **30 / 30 / 26 / 22 / 18 / 6**. |
 | Warum geht der exakte Löser schnell? | Die größte Komponente hat im Median **4 / 8 / 20 / 27 / 29 / 32,5** von 40 Aufgaben; der Löser braucht im Median meist **eine bis zwei Runden** (Band 1 bis 3, lösungsabhängig). Bei 200 Aufgaben ist die größte Komponente **85,5** Aufgaben groß. |
 | Aufgaben statt Beziehungen? (20 Pläne je Zeile) | Bei 4 / 8 / 16 Widersprüchen im Median **1 / 2,5 / 4** Aufgaben gegen **1 / 3 / 6** Beziehungen; die Knotenversion ist in allen 60 Plänen höchstens so groß wie die Kantenversion. |
 | Wie weit kommen die Reduktionsregeln allein? (Knotenversion, 20 Pläne je Fall) | Bei 5 % Widersprüchen lösen sie den Plan allein in **17 / 17 / 15 von 20** Plänen (60 / 100 / 200 Aufgaben); bei 200 Aufgaben und 15 % bleibt im Median ein Rest von **63 von 142** Aufgaben und 258 Beziehungen (allein gelöst in 0 von 20). |
@@ -50,9 +50,9 @@ Alle Zahlen stehen in `tests/test_claims.py`; Mediane über feste Pläne, nie ei
 
 - **Synthetische Pläne.** Verdeckte Zufallsordnung, keine echten Bau- oder Umschlagpläne; wie klein das Optimum und wie gut die Heuristik dort sind, zeigt die Demo nicht.
 - **Alle Beziehungen gleich schwer.** Mit Kosten je Beziehung wäre es ein gewichtetes Problem; die kleinste Zahl ist dann nicht die billigste Lösung.
-- **Das Optimum ist nicht eindeutig.** Die Demo zeigt eine von meist mehreren gleich kleinen Lösungen.
+- **Das Optimum ist nicht eindeutig.** Es kann mehrere gleich kleine Lösungen geben; die Demo zeigt eine.
 - **Zeitgrenze statt Beweis.** Bei dichten, zufallsähnlichen Plänen steigt der Aufwand des Lösers stark; nach der Zeitgrenze ist die Lösung zulässig, aber nicht bewiesen kleinste (der Status steht immer dabei).
-- **Heuristik ohne Gütegarantie, Greedy nur auf aufzählbaren Plänen:** beides ist gemessen, nicht bewiesen.
+- **Faustregeln:** Die Abstände zum Optimum sind gemessen. Die Greedy-Abdeckung hat auf der vollständigen Kreisliste eine logarithmische Güteschranke (Methodik), ist aber nur auf aufzählbaren Plänen berechenbar; für die Heuristik von Eades, Lin und Smyth zeigt die Demo keine Schranke relativ zum Optimum.
 - **Größe:** bis 100 Aufgaben und Ausgangsgrad 3,5.
 
 ## Tests

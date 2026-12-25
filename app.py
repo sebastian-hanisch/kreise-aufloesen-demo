@@ -83,7 +83,7 @@ with st.container(key="kopf"):
 st.markdown(
     """
 Ein Plan mit Kreisen geht nicht auf. Wer ihn reparieren soll, fragt: **Welche wenigen Beziehungen muss man streichen**, damit er kreisfrei wird? Das ist das **Feedback Arc Set**; streicht man stattdessen Aufgaben, ist es das **Feedback Vertex Set**.
-Die Zahl der Widersprüche ist dafür ein schlechtes Maß: Das Optimum liegt meist **weit darunter**, die bekannte **Heuristik** von Eades, Lin und Smyth verliert mit wachsender Widersprüchlichkeit den Anschluss,
+Die Zahl der Widersprüche ist dafür ein schlechtes Maß: Bei 40 Aufgaben und Ausgangsgrad 3 liegt das Optimum ab 4 Widersprüchen in allen 30 Plänen je Stufe **darunter**, die bekannte **Heuristik** von Eades, Lin und Smyth verliert mit wachsender Widersprüchlichkeit den Anschluss,
 und die **Greedy-Abdeckung** aus Stück 2 braucht alle Kreise. Exakt geht es trotzdem schnell: erst in **Komponenten zerlegen**, dann ein ILP mit **nachgeladenen Kreisbedingungen**.
 
 Das ist das dritte Stück der Reihe **Ordnung und Abhängigkeit**. Einen Kreis belegen zeigt Stück 1 (**di-kreis-demo**), alle Kreise zählen Stück 2 (**alle-kreise-demo**).
@@ -95,7 +95,7 @@ with st.expander("So löst man Kreise auf", expanded=True):
     st.markdown(
         """
 1. **Zerlegen:** Kreise liegen nur innerhalb **starker Zusammenhangskomponenten**. Jede Komponente wird für sich gelöst, der Rest des Plans ist schon in Ordnung.
-2. **Heuristik (Eades–Lin–Smyth):** Eine Reihenfolge der Aufgaben bauen (Senken nach hinten, Quellen nach vorn, sonst die Aufgabe mit dem größten Unterschied aus Aus- und Eingrad nach vorn); gestrichen werden die Beziehungen, die **rückwärts** laufen. Schnell, aber ohne Gütegarantie.
+2. **Heuristik (Eades–Lin–Smyth):** Eine Reihenfolge der Aufgaben bauen (Senken nach hinten, Quellen nach vorn, sonst die Aufgabe mit dem größten Unterschied aus Aus- und Eingrad nach vorn); gestrichen werden die Beziehungen, die **rückwärts** laufen. Schnell; wie nah am Optimum, zeigen die Experimente.
 3. **Greedy-Abdeckung:** Die Beziehung streichen, die die meisten **noch offenen Kreise** enthält, und wiederholen. Braucht alle Kreise (Stück 2), ist also nur auf aufzählbaren Plänen berechenbar.
 4. **Exakt:** Ein ILP minimiert die Zahl gestrichener Beziehungen unter der Bedingung „von jedem bekannten Kreis wird mindestens eine Beziehung gestrichen“. Kreise werden **nachgeladen**: lösen, in der Lösung verbliebene Kreise suchen, als Bedingung ergänzen, wiederholen, bis keiner bleibt.
 5. **Knotenversion:** Erst **Reduktionsregeln** (Aufgabe ohne Vorgänger oder Nachfolger weg, Eigenschleife muss in die Lösung, Aufgabe mit nur einem Vorgänger oder Nachfolger in diesen hineinziehen), dann das ILP auf dem Rest.
@@ -173,7 +173,7 @@ with tab_solve:
         st.plotly_chart(build_arc_figure(inst), width="stretch", key="arc_none_greedy")
     else:
         s1, s2, s3 = st.columns(3)
-        s1.metric(C.METHOD_NAMES[method], f"{_i(res.size)} Beziehungen", delta=ev.STATUS_NAMES[res.status] if method == "exakt" else "ohne Güteaussage" if method != "widersprueche" else "Wissen des Erzeugers", delta_color="off")
+        s1.metric(C.METHOD_NAMES[method], f"{_i(res.size)} Beziehungen", delta=ev.STATUS_NAMES[res.status] if method == "exakt" else "nicht bewiesen kleinste" if method != "widersprueche" else "Wissen des Erzeugers", delta_color="off")
         gap = res.size - ex_res.size
         s2.metric("Abstand zur kleinsten Lösung", _i(gap) if ex_res.status == "optimal" else "–", delta=("trifft das Optimum" if gap == 0 else f"{gap:+,} Beziehungen".replace(",", ".")) if ex_res.status == "optimal" else "Optimum nicht bewiesen",
                   delta_color="off" if gap == 0 or ex_res.status != "optimal" else "inverse")
@@ -187,7 +187,7 @@ with tab_solve:
         table = pd.DataFrame({"Beziehung": [ev.format_edge(e) for e in res.removed], "gegen die Wunschreihenfolge": ["ja" if e in inst.reversed_edges else "nein" for e in res.removed]})
         with st.expander(f"Die {_i(res.size)} gestrichenen Beziehungen"):
             st.dataframe(table, hide_index=True, width="stretch", height=min(400, 40 + 35 * len(table)))
-            st.caption("Das Optimum streicht oft Beziehungen, die in der Wunschreihenfolge nach vorn laufen („nein“): Es kommt nicht darauf an, welche Beziehungen der Erzeuger umgedreht hat.")
+            st.caption("Das Optimum kann auch Beziehungen streichen, die in der Wunschreihenfolge nach vorn laufen („nein“): Es muss nicht aus den Beziehungen bestehen, die der Erzeuger umgedreht hat.")
 
 # --- Tab 2: Vergleichen --------------------------------------------------------------------------------------------------------------------
 
@@ -291,10 +291,10 @@ st.markdown(
 |---|---|---|
 | **Synthetische Pläne mit verdeckter Wunschreihenfolge** | Echte Abhängigkeiten haben Stufen und Gruppen; wie klein das Optimum dort ist und wie gut die Heuristik, zeigt diese Demo nicht. | - |
 | **Alle Beziehungen gleich schwer** | Kostet das Streichen mancher Beziehungen mehr als anderer, ist das ein anderes (gewichtetes) Problem; die kleinste Zahl ist dann nicht die billigste Lösung. | - |
-| **Das Optimum ist nicht eindeutig** | Meist gibt es mehrere gleich kleine Lösungen; die Demo zeigt eine. Welche man wählt, hängt an Kosten und Fachwissen. | - |
+| **Das Optimum ist nicht eindeutig** | Es kann mehrere gleich kleine Lösungen geben; die Demo zeigt eine. Welche man wählt, hängt an Kosten und Fachwissen. | - |
 | **Zeitgrenze statt Beweis** | Bei dichten, zufallsähnlichen Plänen steigt die Zahl der Runden stark (Experiment 5); nach der Zeitgrenze ist die Lösung zulässig, aber nicht bewiesen kleinste (Status „Zeitgrenze erreicht“). | - |
 | **Greedy-Abdeckung braucht alle Kreise** | Ist ihre Zahl nicht aufzählbar, ist das Verfahren nicht berechenbar; die Demo meldet das, statt zu raten. | Stück 2 der Reihe |
-| **Heuristik ohne Gütegarantie** | Die Heuristik von Eades, Lin und Smyth kann deutlich über dem Optimum liegen (Experiment 1 und 2); eine Approximationsgarantie gibt es hier nicht. | - |
+| **Faustregeln sind nicht exakt** | Die Heuristik von Eades, Lin und Smyth kann deutlich über dem Optimum liegen (Experiment 1 und 2); eine Schranke relativ zum Optimum zeigt die Demo für sie nicht. Die Greedy-Abdeckung hat auf der vollständigen Kreisliste eine logarithmische Güteschranke, kann aber trotzdem über dem Optimum liegen. | - |
 | **Größe** | Bis {C.N_MAX} Aufgaben und Ausgangsgrad {C.OUT_MAX:g}; darüber wird der exakte Löser schnell sehr teuer. | - |
 | **Kemeny-Rangaggregation** | Dasselbe Problem auf vollständigen Vergleichen (Turnieren) ist die Kemeny-Aggregation; sie ist hier nicht Thema. | Ranking-Linie |
 """
@@ -334,7 +334,7 @@ wobei $F_j$ ein Feedback Arc Set von $G[K_j]$ ist.
 
 $$\min |S| \;\le\; \min |F|.$$
 
-**Literatur.** P. Eades, X. Lin, W. F. Smyth: *A fast and effective heuristic for the feedback arc set problem*, Information Processing Letters 47 (6), 1993, S. 319–323. A. Baharev, H. Schichl, A. Neumaier, T. Achterberg: *An exact method for the minimum feedback arc set problem*, ACM Journal of Experimental Algorithmics 26 (1), Art. 1.4, 2021, DOI 10.1145/3446429. M. Grötschel, M. Jünger, G. Reinelt: *Comments on „An exact method for the minimum feedback arc set problem“*, ACM Journal of Experimental Algorithmics 27, Art. 1.3, 2022, DOI 10.1145/3545001 (eine ältere Formulierung mit Dreiecksungleichungen ist mit moderner Technik konkurrenzfähig). Die Knotenversion mit Reduktionsregeln: *Reduction Rules and ILP Are All You Need: Minimal Directed Feedback Vertex Set*, arXiv 2208.01119.
+**Literatur.** P. Eades, X. Lin, W. F. Smyth: *A fast and effective heuristic for the feedback arc set problem*, Information Processing Letters 47 (6), 1993, S. 319–323. A. Baharev, H. Schichl, A. Neumaier, T. Achterberg: *An exact method for the minimum feedback arc set problem*, ACM Journal of Experimental Algorithmics 26 (1), Art. 1.4, 2021, DOI 10.1145/3446429. M. Grötschel, M. Jünger, G. Reinelt: *Comments on „An exact method for the minimum feedback arc set problem“*, ACM Journal of Experimental Algorithmics 27, Art. 1.3, 2022, DOI 10.1145/3545001 (die Dreiecksungleichungen, mit denen Baharev u. a. vergleichen, seien dafür nicht geeignet; ihr eigener Branch-and-Cut mit Kreisungleichungen von 1985 sei, mit moderner Technik umgesetzt, konkurrenzfähig und in ihren Messungen meist überlegen). Die Demo setzt das Nachladen nach Baharev u. a. **vereinfacht** um (ein kürzester Kreis je verbliebener Komponente und Runde, keine Lazy Constraints). Eades–Lin–Smyth ist hier nach A. Geladaris, P. Lionakis, I. G. Tollis (arXiv 2208.09234) beschrieben. Die Knotenversion mit Reduktionsregeln: A. Meiburg: *Reduction Rules and ILP Are All You Need: Minimal Directed Feedback Vertex Set*, arXiv 2208.01119.
         """
     )
 

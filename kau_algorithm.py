@@ -6,7 +6,7 @@ Verfahren: `els_fas` (Eades-Lin-Smyth-Heuristik über eine Reihenfolge), `greedy
 (Reduktionsregeln) mit `exact_fas(..., vertex=True)` auf dem Rest. Unabhängige Prüfer: `is_feedback_edge_set`, `is_feedback_vertex_set`, `is_acyclic`.
 
 Ergebnisse tragen immer einen **Status**: "optimal" (bewiesen), "time_limit" (Zeitgrenze erreicht: zulässige, aber nicht bewiesene Lösung mit unterer Schranke)
-oder "heuristic" (Heuristik ohne Güteaussage)."""
+oder "heuristic" (Heuristik, nicht bewiesen kleinste). Das Nachladen folgt Baharev u. a. (2021) vereinfacht."""
 
 import math
 import time
@@ -178,7 +178,7 @@ def _cycle_edges(cycle):
 
 def els_order(adj) -> tuple[int, ...]:
     """Reihenfolge nach Eades, Lin und Smyth (1993): Senken kommen nach hinten, Quellen nach vorn, sonst wandert die Aufgabe mit dem größten Unterschied
-    (Ausgrad minus Eingrad) nach vorn; Gleichstand: kleinere Nummer. Keine Gütegarantie für die Zahl der rückwärts laufenden Beziehungen."""
+    (Ausgrad minus Eingrad) nach vorn; Gleichstand: kleinere Nummer. Eine Schranke relativ zum Optimum zeigt die Demo nicht."""
     n = len(adj)
     out = [set(w for w in adj[v] if w != v) for v in range(n)]
     inn: list[set] = [set() for _ in range(n)]

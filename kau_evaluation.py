@@ -1,7 +1,7 @@
 """Kennzahlen, Prüfung der Ergebnisse und Verdikte. Verdikte sind reine Funktionen (Art, Text): Zahlen kommen aus den Zeilen, nie aus dem Text.
 
 Aufgaben sind in der Anzeige ab 1 nummeriert (`label`); im Kern ab 0. Jedes Ergebnis des Lösers trägt einen Status: „optimal“ (bewiesen), „Zeitgrenze“ (zulässig,
-aber nicht bewiesen, mit unterer Schranke) oder „Heuristik“ (ohne Güteaussage)."""
+aber nicht bewiesen, mit unterer Schranke) oder „Heuristik“ (nicht bewiesen kleinste)."""
 
 from dataclasses import dataclass
 
@@ -9,7 +9,7 @@ import kau_algorithm as A
 import kau_constants as C
 from kau_scenario import Instance, make_instance
 
-STATUS_NAMES = {"optimal": "optimal (bewiesen)", "time_limit": "Zeitgrenze erreicht (nicht bewiesen)", "heuristic": "Heuristik (ohne Güteaussage)"}
+STATUS_NAMES = {"optimal": "optimal (bewiesen)", "time_limit": "Zeitgrenze erreicht (nicht bewiesen)", "heuristic": "Heuristik (nicht bewiesen kleinste)"}
 
 
 @dataclass(frozen=True)
