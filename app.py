@@ -91,6 +91,19 @@ Weiter unten: die Experimente **🔬**, **🚧 Wo die Annahmen enden** und der E
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/kreise-aufloesen-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Plan sagt für manche Aufgaben, welche vor welcher erledigt sein muss. Führen diese Vorgaben im **Kreis**, kann keine Aufgabe des Kreises anfangen. Diese Demo sucht die **wenigsten** Vorgaben, die man streichen muss, damit der Plan aufgeht. Eine gestrichene Vorgabe kann mehrere Kreise zugleich aufbrechen, wenn sie in allen vorkommt. Deshalb sagt die Zahl der Widersprüche wenig darüber, wie viel man ändern muss.
+
+Zwei Faustregeln wählen Schritt für Schritt und können mehr streichen als nötig. Der genaue Löser merkt sich nur einige Kreise, sucht dafür die kleinste Lösung und ergänzt weitere Kreise, bis keiner mehr übrig ist. Die Pläne sind erzeugt und alle Vorgaben gleich wichtig.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/kreise-aufloesen-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So löst man Kreise auf", expanded=True):
     st.markdown(
         """
@@ -303,6 +316,24 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/kreise-aufloesen-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben ist ein Plan aus Aufgaben und Beziehungen „erst $a$, dann $b$“. Gesucht ist die kleinste Menge von Beziehungen (oder Aufgaben), ohne die der Plan keinen Kreis mehr hat.
+
+| Symbol | Bedeutung |
+|---|---|
+| $G = (V, E)$ | der Plan: Aufgaben $V$ und Beziehungen $E$, mit $n = |V|$ und $m = |E|$ |
+| $F$, $S$ | gestrichene Beziehungen bzw. gestrichene Aufgaben |
+| $\mathcal{C}$ | alle Kreise des Plans |
+| $x_e$ | 1, wenn die Beziehung $e$ gestrichen wird, sonst 0 |
+| $\pi$ | eine Reihenfolge der Aufgaben; $\pi(a)$ ist die Stelle von Aufgabe $a$ |
+| $K_j$ | eine starke Komponente: Aufgaben, die sich gegenseitig über Beziehungen erreichen |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/kreise-aufloesen-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Gegeben** ein gerichteter Graph $G = (V, E)$ mit $n = |V|$ Aufgaben und $m = |E|$ Beziehungen. **Gesucht:** eine kleinste Menge $F \subseteq E$ (Feedback Arc Set), sodass $G - F$ kreisfrei ist, oder eine kleinste Menge $S \subseteq V$ (Feedback Vertex Set) mit $G - S$ kreisfrei.
